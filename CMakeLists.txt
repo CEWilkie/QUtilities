@@ -19,6 +19,7 @@ include( common )
 include( qutil_modules )
 include( qutil_depends )
 include( qutil_build )
+include( qutil_test )
 
 
 
@@ -135,5 +136,41 @@ if ( project_root STREQUAL PROJECT_SOURCE_DIR )
             ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
             ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
             DESTINATION ${cmake_install_dir}
+    )
+endif ()
+
+
+
+if ( NOT DEFINED ${PROJECT_NAME}_run_tests )
+    set( ${PROJECT_NAME}_run_tests TRUE )
+endif ()
+
+if ( ${${PROJECT_NAME}_run_tests} )
+    set( test_framework doctest )
+    find_package( ${test_framework} )
+
+    if ( ${test_framework}_FOUND )
+        create_tests( ${test_framework} )
+    else ()
+        pretty_list( modules_string CONTENT ${${PROJECT_NAME}_modules} )
+        message( WARNING
+                " Failed to build and execute module tests:\n"
+                " - testing library '${test_framework}' could not be found"
+        )
+    endif ()
+
+    foreach ( module IN LISTS ${PROJECT_NAME}_modules )
+        if ( NOT TARGET ${module}_test )
+            continue()
+        endif ()
+
+        list( APPEND execute_commands $<TARGET_FILE:${module}_test> )
+    endforeach ()
+
+    add_custom_target( execute_tests
+            ${execute_commands}
+            DEPENDS ${${PROJECT_NAME}_modules}
+            USES_TERMINAL
+            VERBATIM
     )
 endif ()
