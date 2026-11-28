@@ -65,7 +65,7 @@ endfunction ()
 
 
 
-function ( get_sources out_sources )
+function ( glob_sources_from_directories out_sources )
     set( module_dirs ${ARGN} )
     set( module_source "" )
 

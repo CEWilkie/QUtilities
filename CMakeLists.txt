@@ -79,7 +79,7 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
         continue()
     endif ()
 
-    get_sources( module_source ${project_include}/${module} ${project_source}/${module} )
+    glob_sources_from_directories( module_source ${project_include}/${module} ${project_source}/${module} )
 
     create_dummy( ${module} ${CMAKE_BINARY_DIR}/generated )
     create_umbrella( ${module} ${CMAKE_BINARY_DIR}/generated/include )
