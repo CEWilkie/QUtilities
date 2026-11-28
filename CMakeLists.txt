@@ -79,20 +79,27 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
         continue()
     endif ()
 
-    create_dummy( ${module} ${CMAKE_BINARY_DIR}/generated )
-    create_umbrella( ${module} ${CMAKE_BINARY_DIR}/generated/include )
+    glob_sources_from_directories( module_source ${project_include}/${module} ${project_source}/${module} )
 
-    add_library( ${module} STATIC ${CMAKE_BINARY_DIR}/generated/${module}_dummy.cpp )
+    filter_public_headers( module_headers ${project_include}/${module} ${module_source} )
+    to_relative_path( module_headers ${project_include} ${module_headers} )
+
+    set( dummy_file ${CMAKE_BINARY_DIR}/generated/${module}_dummy.cpp )
+    create_dummy_for_headers( ${dummy_file} ${module_headers} )
+
+    add_library( ${module} STATIC ${dummy_file} ${module_source} )
     add_library( ${PROJECT_NAME}::${module} ALIAS ${module} )
 
-    set_sources( ${module} )
-    set_properties( ${module} )
+    set( umbrella_include_dir ${CMAKE_BINARY_DIR}/generated/include )
+    create_umbrella_for_headers( ${umbrella_include_dir}/${module}.h ${module_headers} )
 
     target_include_directories( ${module} PUBLIC
             $<BUILD_INTERFACE:${project_root}/include>
-            $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated/include>
+            $<BUILD_INTERFACE:${umbrella_include_dir}>
             $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     )
+
+    set_properties( ${module} )
 
     if ( DEFINED ${module}_depends )
         target_link_libraries( ${module} PUBLIC ${${module}_depends} )
@@ -150,7 +157,13 @@ if ( ${${PROJECT_NAME}_run_tests} )
     find_package( ${test_framework} )
 
     if ( ${test_framework}_FOUND )
-        create_tests( ${test_framework} )
+        create_tests( ${${PROJECT_NAME}_modules} )
+        add_custom_target( execute_tests
+                COMMAND $<TARGET_FILE:${PROJECT_NAME}_tests>
+                DEPENDS ${${PROJECT_NAME}_modules}
+                USES_TERMINAL
+                VERBATIM
+        )
     else ()
         pretty_list( modules_string CONTENT ${${PROJECT_NAME}_modules} )
         message( WARNING
@@ -158,19 +171,4 @@ if ( ${${PROJECT_NAME}_run_tests} )
                 " - testing library '${test_framework}' could not be found"
         )
     endif ()
-
-    foreach ( module IN LISTS ${PROJECT_NAME}_modules )
-        if ( NOT TARGET ${module}_test )
-            continue()
-        endif ()
-
-        list( APPEND execute_commands $<TARGET_FILE:${module}_test> )
-    endforeach ()
-
-    add_custom_target( execute_tests
-            ${execute_commands}
-            DEPENDS ${${PROJECT_NAME}_modules}
-            USES_TERMINAL
-            VERBATIM
-    )
 endif ()
