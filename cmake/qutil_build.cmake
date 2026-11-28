@@ -41,11 +41,15 @@ endfunction ()
 
 
 
-function ( set_sources module )
-    file( GLOB module_source ${project_source}/${module}/*.h ${project_source}/${module}/*.cpp )
-    file( GLOB module_header ${project_include}/${module}/*.h )
+function ( get_sources out_source )
+    set( module_dirs ${ARGN} )
 
-    target_sources( ${module} PRIVATE ${module_source} ${module_header} )
+    foreach ( dir IN LISTS module_dirs )
+        file( GLOB dir_content CONFIGURE_DEPENDS ${dir}/*.h ${dir}/*.cpp )
+        list( APPEND module_source ${dir_content} )
+    endforeach ()
+
+    set( ${out_sources} ${module_source} PARENT_SCOPE )
 endfunction ()
 
 

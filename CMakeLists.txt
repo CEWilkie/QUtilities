@@ -79,13 +79,14 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
         continue()
     endif ()
 
+    get_sources( module_source ${project_include}/${module} ${project_source}/${module} )
+
     create_dummy( ${module} ${CMAKE_BINARY_DIR}/generated )
     create_umbrella( ${module} ${CMAKE_BINARY_DIR}/generated/include )
 
-    add_library( ${module} STATIC ${CMAKE_BINARY_DIR}/generated/${module}_dummy.cpp )
+    add_library( ${module} STATIC ${CMAKE_BINARY_DIR}/generated/${module}_dummy.cpp ${module_source} )
     add_library( ${PROJECT_NAME}::${module} ALIAS ${module} )
 
-    set_sources( ${module} )
     set_properties( ${module} )
 
     target_include_directories( ${module} PUBLIC
