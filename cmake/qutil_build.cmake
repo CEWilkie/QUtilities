@@ -41,8 +41,9 @@ endfunction ()
 
 
 
-function ( get_sources out_source )
+function ( get_sources out_sources )
     set( module_dirs ${ARGN} )
+    set( module_source "" )
 
     foreach ( dir IN LISTS module_dirs )
         file( GLOB dir_content CONFIGURE_DEPENDS ${dir}/*.h ${dir}/*.cpp )
