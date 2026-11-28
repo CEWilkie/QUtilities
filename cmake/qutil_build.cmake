@@ -1,5 +1,4 @@
 
-function ( create_dummy module dummy_dir )
 function ( filter_public_headers out_headers public_include_dir )
     set( header_files ${ARGN} )
     list( FILTER header_files INCLUDE REGEX "${public_include_dir}\/.*\.(h|hpp)$" )
@@ -9,6 +8,22 @@ endfunction ()
 
 
 
+function ( to_relative_path out_paths root_directory )
+    set( relative_paths "" )
+    set( file_paths ${ARGN} )
+
+    while ( file_paths )
+        list( POP_FRONT file_paths file_path )
+        file( RELATIVE_PATH relative_path ${root_directory} ${file_path} )
+        list( APPEND relative_paths ${relative_path} )
+    endwhile ()
+
+    set( ${out_paths} ${relative_paths} PARENT_SCOPE )
+endfunction ()
+
+
+
+function ( create_dummy module dummy_dir )
     set( dummy_content "// CMake generated dummy file, do not modify.\n" )
 
     file( GLOB module_headers RELATIVE ${project_include} CONFIGURE_DEPENDS
