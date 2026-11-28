@@ -1,5 +1,6 @@
 
-function ( create_dummy module dummy_dir )
+function ( create_dummy out_file )
+    set( )
     set( dummy_content "// CMake generated dummy file, do not modify.\n" )
 
     file( GLOB module_headers RELATIVE ${project_include} CONFIGURE_DEPENDS
@@ -41,8 +42,9 @@ endfunction ()
 
 
 
-function ( get_sources out_source )
+function ( get_sources out_sources )
     set( module_dirs ${ARGN} )
+    set( module_source "" )
 
     foreach ( dir IN LISTS module_dirs )
         file( GLOB dir_content CONFIGURE_DEPENDS ${dir}/*.h ${dir}/*.cpp )
