@@ -150,7 +150,13 @@ if ( ${${PROJECT_NAME}_run_tests} )
     find_package( ${test_framework} )
 
     if ( ${test_framework}_FOUND )
-        create_tests( ${test_framework} )
+        create_tests( ${${PROJECT_NAME}_modules} )
+        add_custom_target( execute_tests
+                COMMAND $<TARGET_FILE:${PROJECT_NAME}_tests>
+                DEPENDS ${${PROJECT_NAME}_modules}
+                USES_TERMINAL
+                VERBATIM
+        )
     else ()
         pretty_list( modules_string CONTENT ${${PROJECT_NAME}_modules} )
         message( WARNING
@@ -158,19 +164,4 @@ if ( ${${PROJECT_NAME}_run_tests} )
                 " - testing library '${test_framework}' could not be found"
         )
     endif ()
-
-    foreach ( module IN LISTS ${PROJECT_NAME}_modules )
-        if ( NOT TARGET ${module}_test )
-            continue()
-        endif ()
-
-        list( APPEND execute_commands $<TARGET_FILE:${module}_test> )
-    endforeach ()
-
-    add_custom_target( execute_tests
-            ${execute_commands}
-            DEPENDS ${${PROJECT_NAME}_modules}
-            USES_TERMINAL
-            VERBATIM
-    )
 endif ()

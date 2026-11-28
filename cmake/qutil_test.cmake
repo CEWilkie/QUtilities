@@ -1,26 +1,20 @@
 
-function ( create_tests test_framework )
-    foreach ( module IN LISTS ${PROJECT_NAME}_modules )
-        if ( NOT TARGET ${module} )
-            continue()
-        endif ()
+function ( create_tests )
+    set( test_dir ${project_root}/test )
+    set( modules ${ARGN} )
 
-        file( GLOB test_content CONFIGURE_DEPENDS
-                ${project_root}/test/${module}/*.cpp
-                ${project_root}/test/${module}/*.h
-        )
-
-        if ( NOT test_content )
+    foreach ( module IN LISTS modules )
+        file( GLOB module_test_content CONFIGURE_DEPENDS ${test_dir}/${module}/*.cpp ${test_dir}/${module}.cpp )
+        if ( NOT module_test_content )
             message( AUTHOR_WARNING
                     " Utility '${module}' test suite cannot be built:\n"
                     " - ${project_root}/test/${module} has no suitable test implementation"
             )
         else ()
-            add_executable( ${module}_test ${test_content} )
-            target_link_libraries( ${module}_test PRIVATE
-                    ${PROJECT_NAME}::${module}
-                    ${test_framework}::${test_framework}
-            )
+            list( APPEND test_content ${module_test_content} )
         endif ()
     endforeach ()
+
+    add_executable( ${PROJECT_NAME}_tests ${test_content} ${test_dir}/main.cpp )
+    target_link_libraries( ${PROJECT_NAME}_tests PRIVATE ${modules} ${test_framework}::${test_framework} )
 endfunction ()
