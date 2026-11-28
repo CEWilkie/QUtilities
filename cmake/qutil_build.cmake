@@ -35,7 +35,7 @@ function ( create_umbrella module umbrella_dir )
         string( APPEND umbrella_content "#include \"${header}\"\n" )
     endforeach ()
 
-    string( APPEND umbrella_content "namespace ${module} = util;\n\n#endif //${header_guard}" )
+    string( APPEND umbrella_content "\n#endif //${header_guard}" )
     file( CONFIGURE OUTPUT ${umbrella_dir}/${module}.h CONTENT "${umbrella_content}" )
 endfunction ()
 
