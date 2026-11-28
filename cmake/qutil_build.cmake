@@ -2,7 +2,7 @@
 function ( filter_public_headers out_headers public_include_dir )
     set( header_files ${ARGN} )
     list( FILTER header_files INCLUDE REGEX "${public_include_dir}\/.*\.(h|hpp)$" )
-    list( FILTER header_files EXCLUDE REGEX ".*_detail\.(h|hpp)$" )
+    list( FILTER header_files EXCLUDE REGEX ".*_detail\.(h|)$" )
     set( ${out_headers} ${header_files} PARENT_SCOPE )
 endfunction ()
 
@@ -23,44 +23,34 @@ endfunction ()
 
 
 
-function ( create_dummy module dummy_dir )
+function ( create_dummy_for_headers dummy_file_path )
     set( dummy_content "// CMake generated dummy file, do not modify.\n" )
 
-    file( GLOB module_headers RELATIVE ${project_include} CONFIGURE_DEPENDS
-            ${project_include}/${module}/*.h
-            ${project_include}/${module}.h
-    )
-
-    foreach ( header IN LISTS module_headers )
+    foreach ( header IN LISTS ARGN )
         string( APPEND dummy_content "#include \"${header}\"\n" )
     endforeach ()
 
-    file( CONFIGURE OUTPUT ${dummy_dir}/${module}_dummy.cpp CONTENT "${dummy_content}" )
+    file( CONFIGURE OUTPUT ${dummy_file_path} CONTENT "${dummy_content}" )
 endfunction ()
 
 
 
-function ( create_umbrella module umbrella_dir )
-    string( TOUPPER ${module} upper_module )
+function ( create_umbrella_for_headers umbrella_file_path )
+    string( REGEX REPLACE ".*\/(.*)\.(h|hpp)$" "\\1" module_name ${umbrella_file_path} )
+    string( TOUPPER ${module_name} upper_module_name )
     string( TOUPPER ${PROJECT_NAME} upper_project_name )
-    set( header_guard "INCLUDE_${upper_project_name}_${upper_module}_H" )
 
+    set( header_guard "INCLUDE_${upper_project_name}_${upper_module_name}_H" )
     set( umbrella_content
             "// CMake generated umbrella file, do not modify.\n#ifndef ${header_guard}\n#define ${header_guard}\n\n"
     )
 
-    file( GLOB module_headers RELATIVE ${project_include} CONFIGURE_DEPENDS
-            ${project_include}/${module}/*.h
-    )
-    list( FILTER module_headers EXCLUDE REGEX ".*_detail\.h$" )
-    list( SORT module_headers )
-
-    foreach ( header IN LISTS module_headers )
+    foreach ( header IN LISTS ARGN )
         string( APPEND umbrella_content "#include \"${header}\"\n" )
     endforeach ()
 
     string( APPEND umbrella_content "\n#endif //${header_guard}" )
-    file( CONFIGURE OUTPUT ${umbrella_dir}/${module}.h CONTENT "${umbrella_content}" )
+    file( CONFIGURE OUTPUT ${umbrella_file_path} CONTENT "${umbrella_content}" )
 endfunction ()
 
 

@@ -81,19 +81,25 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
 
     glob_sources_from_directories( module_source ${project_include}/${module} ${project_source}/${module} )
 
-    create_dummy( ${module} ${CMAKE_BINARY_DIR}/generated )
-    create_umbrella( ${module} ${CMAKE_BINARY_DIR}/generated/include )
+    filter_public_headers( module_headers ${project_include}/${module} ${module_source} )
+    to_relative_path( module_headers ${project_include} ${module_headers} )
 
-    add_library( ${module} STATIC ${CMAKE_BINARY_DIR}/generated/${module}_dummy.cpp ${module_source} )
+    set( dummy_file ${CMAKE_BINARY_DIR}/generated/${module}_dummy.cpp )
+    create_dummy_for_headers( ${dummy_file} ${module_headers} )
+
+    add_library( ${module} STATIC ${dummy_file} ${module_source} )
     add_library( ${PROJECT_NAME}::${module} ALIAS ${module} )
 
-    set_properties( ${module} )
+    set( umbrella_include_dir ${CMAKE_BINARY_DIR}/generated/include )
+    create_umbrella_for_headers( ${umbrella_include_dir}/${module}.h ${module_headers} )
 
     target_include_directories( ${module} PUBLIC
             $<BUILD_INTERFACE:${project_root}/include>
-            $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/generated/include>
+            $<BUILD_INTERFACE:${umbrella_include_dir}>
             $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     )
+
+    set_properties( ${module} )
 
     if ( DEFINED ${module}_depends )
         target_link_libraries( ${module} PUBLIC ${${module}_depends} )
