@@ -1,5 +1,14 @@
 
 function ( create_dummy module dummy_dir )
+function ( filter_public_headers out_headers public_include_dir )
+    set( header_files ${ARGN} )
+    list( FILTER header_files INCLUDE REGEX "${public_include_dir}\/.*\.(h|hpp)$" )
+    list( FILTER header_files EXCLUDE REGEX ".*_detail\.(h|hpp)$" )
+    set( ${out_headers} ${header_files} PARENT_SCOPE )
+endfunction ()
+
+
+
     set( dummy_content "// CMake generated dummy file, do not modify.\n" )
 
     file( GLOB module_headers RELATIVE ${project_include} CONFIGURE_DEPENDS
