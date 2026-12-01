@@ -11,13 +11,13 @@ message( STATUS "${PROJECT_NAME} root directory is ${project_root}" )
 
 
 
-list(APPEND CMAKE_MODULE_PATH ${project_root}/cmake )
 include( CMakeParseArguments )
 include( GNUInstallDirs)
 include( CMakePackageConfigHelpers )
+
+list( APPEND CMAKE_MODULE_PATH ${project_root}/cmake )
 include( common )
 include( qutil_modules )
-include( qutil_depends )
 include( qutil_build )
 include( qutil_test )
 
@@ -56,7 +56,6 @@ endfunction()
 
 assert_qutil_modules_defined( ${PROJECT_NAME}_all_modules ${PROJECT_NAME}_modules )
 validate_modules( validated_modules ${${PROJECT_NAME}_modules} )
-
 if ( NOT DEFINED validated_modules )
     message( FATAL_ERROR
         " Variable ${PROJECT_NAME}_utilities was not defined with any valid utility names:"
