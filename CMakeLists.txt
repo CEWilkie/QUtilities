@@ -39,9 +39,8 @@ endif ()
 validate_modules( validated_modules ${${PROJECT_NAME}_modules} )
 if ( NOT DEFINED validated_modules )
     message( FATAL_ERROR
-        " Variable ${PROJECT_NAME}_utilities was not defined with any valid utility names:"
+        " Environment variable '${PROJECT_NAME}_modules' must be defined as a valid list of module names or 'all':"
         " - Valid modules are: ${${PROJECT_NAME}_all_utilities}"
-        " - Use 'all' for all modules"
     )
 else ()
     pretty_list( modules_string MODIFIER module_name_mod CONTENT ${validated_modules} )
@@ -53,7 +52,6 @@ set( ${PROJECT_NAME}_modules ${validated_modules} )
 
 
 foreach ( module IN LISTS ${PROJECT_NAME}_modules )
-
     if ( DEFINED ${project_include}/${module}/CMakeLists.txt )
         add_subdirectory( ${project_include}/${module} )
         continue()
@@ -67,11 +65,11 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
     set( dummy_file ${CMAKE_BINARY_DIR}/generated/${module}_dummy.cpp )
     create_dummy_for_headers( ${dummy_file} ${module_headers} )
 
-    add_library( ${module} STATIC ${dummy_file} ${module_source} )
-    add_library( ${PROJECT_NAME}::${module} ALIAS ${module} )
-
     set( umbrella_include_dir ${CMAKE_BINARY_DIR}/generated/include )
     create_umbrella_for_headers( ${umbrella_include_dir}/${module}.h ${module_headers} )
+
+    add_library( ${module} STATIC ${dummy_file} ${module_source} )
+    add_library( ${PROJECT_NAME}::${module} ALIAS ${module} )
 
     target_include_directories( ${module} PUBLIC
             $<BUILD_INTERFACE:${project_root}/include>
@@ -81,9 +79,8 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
 
     set_properties( ${module} )
 
-    if ( DEFINED ${module}_depends )
-        target_link_libraries( ${module} PUBLIC ${${module}_depends} )
-    endif ()
+    get_module_depends( module_depends ${module} )
+    target_link_libraries( ${module} PUBLIC ${module_depends} )
 
     if ( project_root STREQUAL PROJECT_SOURCE_DIR )
         install( TARGETS ${module}
