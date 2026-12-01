@@ -2,7 +2,7 @@
 function ( filter_public_headers out_headers public_include_dir )
     set( header_files ${ARGN} )
     list( FILTER header_files INCLUDE REGEX "${public_include_dir}\/.*\.(h|hpp)$" )
-    list( FILTER header_files EXCLUDE REGEX ".*_detail\.(h|)$" )
+    list( FILTER header_files EXCLUDE REGEX ".*_detail\.(h|hpp)$" )
     set( ${out_headers} ${header_files} PARENT_SCOPE )
 endfunction ()
 
