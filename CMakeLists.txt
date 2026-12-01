@@ -22,39 +22,22 @@ include( qutil_build )
 include( qutil_test )
 
 
+if ( NOT DEFINED ENV{${PROJECT_NAME}_modules} )
+    message( FATAL_ERROR
+            "Environment variable '${PROJECT_NAME}_modules' must be defined as a valid list of module names or 'all'"
+    )
+elseif ( $ENV{${PROJECT_NAME}_modules} STREQUAL "all" )
+    get_all_module_names( project_modules )
+    set( ${PROJECT_NAME}_modules ${project_modules} )
+else ()
+    set( ${PROJECT_NAME}_modules $ENV{${PROJECT_NAME}_modules} )
+endif ()
 
-function( validate_modules out_modules )
-    set( requested_modules ${ARGN} )
-
-    while ( requested_modules )
-        list( POP_FRONT requested_modules module )
-
-        if ( module IN_LIST validated_modules )
-            continue()
-        elseif ( module IN_LIST ${PROJECT_NAME}_all_modules )
-            list( APPEND validated_modules ${module} )
-            if ( DEFINED ${module}_depends )
-                list( PREPEND requested_modules ${${module}_depends} )
-            endif ()
-        else ()
-            find_package( ${module} QUIET )
-            if ( NOT ${module}_FOUND )
-                message( WARNING
-                    " Utility '${module}' cannot be identified:\n"
-                    " - please ensure utility name is present and not excluded from directory: '${project_include}'\n"
-                    " - attempt to use 'find_package( ${module} )' has also failed\n"
-                    " - unidentified '${module}' will be ignored"
-                )
-            endif ()
-        endif ()
-    endwhile ()
 
     set( ${out_modules} ${validated_modules} PARENT_SCOPE )
 endfunction()
 
 
-
-assert_qutil_modules_defined( ${PROJECT_NAME}_all_modules ${PROJECT_NAME}_modules )
 validate_modules( validated_modules ${${PROJECT_NAME}_modules} )
 if ( NOT DEFINED validated_modules )
     message( FATAL_ERROR

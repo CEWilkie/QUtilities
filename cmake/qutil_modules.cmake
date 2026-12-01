@@ -18,15 +18,3 @@ function ( get_module_depends out_depends module )
         set( ${out_depends} "" PARENT_SCOPE )
     endif ()
 endfunction ()
-
-
-
-function ( assert_qutil_modules_defined out_all_modules out_selected_modules )
-    get_all_module_names( project_modules )
-
-    if ( NOT DEFINED ${out_selected_modules} OR ${out_selected_modules} STREQUAL "all" )
-        set( ${out_selected_modules} ${all_qutil_modules} PARENT_SCOPE )
-    endif ()
-
-    set( ${out_all_modules} ${all_qutil_modules} PARENT_SCOPE )
-endfunction ()
