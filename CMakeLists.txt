@@ -34,8 +34,6 @@ else ()
 endif ()
 
 
-    set( ${out_modules} ${validated_modules} PARENT_SCOPE )
-endfunction()
 
 
 validate_modules( validated_modules ${${PROJECT_NAME}_modules} )
