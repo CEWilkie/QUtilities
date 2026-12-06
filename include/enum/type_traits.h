@@ -8,8 +8,6 @@
 #ifndef INCLUDE_ENUM_TYPE_TRAITS_H
 #define INCLUDE_ENUM_TYPE_TRAITS_H
 
-#include "enum/forward.h"
-
 #include <type_traits>
 
 namespace util::type_traits
@@ -38,14 +36,6 @@ private:
 
     template <typename Impl_EnumType, typename UnderlyingType>
     struct derives_enum_class<Enum<Impl_EnumType, UnderlyingType>> : std::true_type {};
-
-    // template <typename Impl_EnumType, typename = void>
-    // struct impl_is_enum : std::false_type {};
-    //
-    // template <typename Impl_EnumType>
-    // struct impl_is_enum<Impl_EnumType, std::void_t<typename Impl_EnumType::this_type>>
-    //     : std::bool_constant<detail::derives_enum_class_v<Impl_EnumType> && std::is_convertible_v<Impl_EnumType, typename Impl_EnumType::this_type>>
-    // {};
 
 public:
     constexpr static bool value { derives_enum_class<enum_base_t>::value && std::is_convertible_v<EnumType, enum_base_t> };
