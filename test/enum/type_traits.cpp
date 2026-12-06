@@ -14,12 +14,22 @@ TEST_SUITE( "Extensible Enums" )
 
     TEST_CASE( "is_enum with valid enum" )
     {
-        class ValidEnum : util::Enum<ValidEnum>
+        class ValidEnum : public util::Enum<ValidEnum>
         {
             constexpr explicit ValidEnum( value_t _value ) : Enum { _value } {}
         };
 
         CHECK( is_enum_v<ValidEnum> );
+    }
+
+    TEST_CASE( "is_enum with invalid private inheritance enum" )
+    {
+        class ValidEnum : private util::Enum<ValidEnum>
+        {
+            constexpr explicit ValidEnum( value_t _value ) : Enum { _value } {}
+        };
+
+        CHECK_FALSE( is_enum_v<ValidEnum> );
     }
 
     TEST_CASE( "is_enum with invalid enum" )
