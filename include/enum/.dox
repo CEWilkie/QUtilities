@@ -1,0 +1,6 @@
+/**
+
+@defgroup enum Extensible Enums
+@brief Extensible enums are created through the usage of namespaces and a helper base class 'Enum'
+
+*/
