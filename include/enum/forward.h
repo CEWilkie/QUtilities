@@ -1,7 +1,7 @@
 /**
  * @file forward.h
  * @ingroup enum
- * @brief Forward declaration of the Enum type.
+ * @brief Forward declaration of the util::Enum type.
  * @details @verbinclude LICENSE
  */
 
@@ -13,7 +13,7 @@ namespace util
 
 /**
  * @brief Enum is used to provide type-safety for constexpr values within namespaces.
- *
+ * @ingroup enum
  *
  * The internal value must be an integral type, used for constexpr boolean evaluation and bitwise operations.
  * The deriving class name is passed as a template parameter for type safety within operations.
