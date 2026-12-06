@@ -8,14 +8,16 @@
 #include "doctest/doctest.h"
 #include "enum.h"
 
+#include <limits>
+
 TEST_SUITE( "Extensible Enums" )
 {
     using namespace util;
 
-    QUTIL_ENUM( valid_enum, void );
 
     TEST_CASE( "is_enum with valid enum" )
     {
+        QUTIL_DEFINE_ENUM_CLASS( valid_enum, int );
         CHECK( type_traits::is_enum_v<valid_enum_t> );
     }
 
@@ -37,5 +39,33 @@ TEST_SUITE( "Extensible Enums" )
         };
 
         CHECK_FALSE( type_traits::is_enum_v<InvalidEnum> );
+    }
+
+    TEST_CASE( "boolean equivalence for signed integer type" )
+    {
+        QUTIL_DEFINE_ENUM_CLASS( valid_enum, int );
+        using underlying_type = valid_enum_t::value_t;
+
+        CHECK( valid_enum_t{ 0 } == valid_enum_t{ 0 } );
+
+        const auto max_value { std::numeric_limits<underlying_type>::max() };
+        CHECK( valid_enum_t{ max_value } == valid_enum_t{ max_value } );
+
+        const auto min_value { std::numeric_limits<underlying_type>::max() };
+        CHECK( valid_enum_t{ min_value } == valid_enum_t{ min_value } );
+    }
+
+    TEST_CASE( "bool equivalence for unsigned integer type" )
+    {
+        QUTIL_DEFINE_ENUM_CLASS( valid_enum, unsigned );
+        using underlying_type = valid_enum_t::value_t;
+
+        CHECK( valid_enum_t{ 0 } == valid_enum_t{ 0 } );
+
+        const auto max_value { std::numeric_limits<underlying_type>::max() };
+        CHECK( valid_enum_t{ max_value } == valid_enum_t{ max_value } );
+
+        const auto min_value { std::numeric_limits<underlying_type>::max() };
+        CHECK( valid_enum_t{ min_value } == valid_enum_t{ min_value } );
     }
 }
