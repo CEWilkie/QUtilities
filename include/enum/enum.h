@@ -56,24 +56,37 @@ private:
  */
 
 /**@brief Opens the enum struct and creates a constexpr constructor definition. */
-#define QUTIL_OPEN_ENUM( _NAME, _UNDERLYING_TYPE ) \
-    struct _NAME##_t : util::Enum<_NAME##_t, std::conditional_t<std::is_void_v<_UNDERLYING_TYPE>, util::default_enum_t, _UNDERLYING_TYPE>> \
+#define QUTIL_OPEN_ENUM_CLASS( _NAME, _UNDERLYING_TYPE ) \
+    class _NAME##_t : public util::Enum<_NAME##_t, std::conditional_t<std::is_void_v<_UNDERLYING_TYPE>, util::default_enum_t, _UNDERLYING_TYPE>> \
     { \
+    public: \
         constexpr explicit _NAME##_t( value_t _value ) : Enum { _value } {}
 
 
 
-/**@brief Closes the enum struct and creates a namespace definition. */
-#define QUTIL_CLOSE_ENUM( _NAME ) \
-    }; \
+/**@brief Closes the enum struct. */
+#define QUTIL_CLOSE_ENUM_CLASS( _NAME ) \
+    };
+
+
+
+/**@brief Creates a standard enum struct with just a constexpr constructor and no further methods. */
+#define QUTIL_DEFINE_ENUM_CLASS( _NAME, _UNDERLYING_TYPE ) \
+    QUTIL_OPEN_ENUM_CLASS( _NAME, _UNDERLYING_TYPE ) \
+    QUTIL_CLOSE_ENUM_CLASS( _NAME )
+
+
+
+/**@brief Creates a namespace definition with an internal type alias for the enum. */
+#define QUTIL_DEFINE_ENUM_NAMESPACE( _NAME ) \
     namespace _NAME { using enum_t = _NAME##_t; }
 
 
 
 /**@brief Creates a standard enum struct, with constexpr constructor and namespace definition. */
-#define QUTIL_ENUM( _NAME, _UNDERLYING_TYPE ) \
-    QUTIL_OPEN_ENUM( _NAME, _UNDERLYING_TYPE ) \
-    QUTIL_CLOSE_ENUM( _NAME )
+#define QUTIL_DEFINE_ENUM( _NAME, _UNDERLYING_TYPE ) \
+    QUTIL_DEFINE_ENUM_CLASS( _NAME, _UNDERLYING_TYPE ) \
+    QUTIL_DEFINE_ENUM_NAMESPACE( _NAME )
 
 /**@} */
 
