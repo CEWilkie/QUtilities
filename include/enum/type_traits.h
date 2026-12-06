@@ -20,25 +20,37 @@ namespace util::type_traits
  * @{
  */
 
-/**
- * @brief Determines if the given type is a valid deriving class of util::Enum.
- * @tparam DerivedEnumType expected to be a child class of util::Enum
- */
-template <typename DerivedEnumType>
-struct is_enum
+/**@brief Determines if the given type is a valid publicly deriving class of util::Enum. */
+template <typename EnumType, typename = void>
+struct is_enum : std::false_type {};
+
+
+
+/**@brief Determines if the given type is a valid publicly deriving class of util::Enum. */
+template <typename EnumType>
+struct is_enum<EnumType, std::void_t<typename EnumType::this_type>>
 {
 private:
-    template <typename Derived, typename UnderlyingType>
-    static std::true_type query( const Enum<Derived, UnderlyingType>& );
+    using enum_base_t = typename EnumType::this_type;
 
-    static std::false_type query( ... );
+    template <typename>
+    struct derives_enum_class : std::false_type {};
+
+    template <typename Impl_EnumType, typename UnderlyingType>
+    struct derives_enum_class<Enum<Impl_EnumType, UnderlyingType>> : std::true_type {};
+
+    // template <typename Impl_EnumType, typename = void>
+    // struct impl_is_enum : std::false_type {};
+    //
+    // template <typename Impl_EnumType>
+    // struct impl_is_enum<Impl_EnumType, std::void_t<typename Impl_EnumType::this_type>>
+    //     : std::bool_constant<detail::derives_enum_class_v<Impl_EnumType> && std::is_convertible_v<Impl_EnumType, typename Impl_EnumType::this_type>>
+    // {};
 
 public:
-    using type = decltype( query( std::declval<DerivedEnumType>() ) );
-    constexpr static bool value = type::value;
+    constexpr static bool value { derives_enum_class<enum_base_t>::value && std::is_convertible_v<EnumType, enum_base_t> };
+    using type = std::bool_constant<value>;
 };
-
-
 
 /**@brief Alias for is_enum<DerivedEnumType>::type. */
 template <typename DerivedEnumType>
@@ -48,7 +60,7 @@ struct is_enum_t : is_enum<DerivedEnumType>::type {};
 
 /**@brief Alias for is_enum<DerivedEnumType>::value. */
 template <typename DerivedEnumType>
-constexpr bool is_enum_v = is_enum<DerivedEnumType>::value;
+constexpr bool is_enum_v { is_enum<DerivedEnumType>::value };
 
 /**@} */
 

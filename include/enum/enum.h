@@ -19,6 +19,8 @@ class Enum
 public:
     static_assert( std::is_integral_v<UnderlyingType>, "Enum UnderlyingType must be an integral type" );
 
+    using this_type = Enum<Derived, UnderlyingType>;
+
     using value_t = UnderlyingType;
     using derived_t = Derived;
 
