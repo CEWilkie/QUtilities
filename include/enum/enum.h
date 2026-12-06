@@ -42,6 +42,30 @@ public:
         return !( *this == _other );
     }
 
+    /**@brief Bitwise NOT operation with the internal values of this and _other. */
+    constexpr derived_t operator~() const
+    {
+        return derived_t{ ~m_value };
+    }
+
+    /**@brief Bitwise OR operation with the internal values of this and _other. */
+    constexpr derived_t operator|( const derived_t _other ) const
+    {
+        return derived_t{ m_value | _other.m_value };
+    }
+
+    /**@brief Bitwise AND operation with the internal values of this and _other. */
+    constexpr derived_t operator&( const derived_t _other ) const
+    {
+        return derived_t{ m_value & _other.m_value };
+    }
+
+    /**@brief Bitwise XOR operation with the internal values of this and _other. */
+    constexpr derived_t operator^( const derived_t _other ) const
+    {
+        return derived_t{ m_value ^ _other.m_value };
+    }
+
     /**@brief Returns the internal stored value. */
     constexpr value_t value() const
     {
