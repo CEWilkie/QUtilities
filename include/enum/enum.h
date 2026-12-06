@@ -30,6 +30,18 @@ public:
         : m_value { _value }
     {}
 
+    /**@brief Assert internal value is equal across both Enums */
+    constexpr bool operator==( derived_t _other ) const
+    {
+        return m_value == _other.m_value;
+    }
+
+    /**@brief Assert internal value is not equal across both Enums */
+    constexpr bool operator!=( derived_t _other ) const
+    {
+        return !( *this == _other );
+    }
+
 private:
     value_t m_value;
 };
