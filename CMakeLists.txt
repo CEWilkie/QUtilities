@@ -177,6 +177,8 @@ if ( ${PROJECT_NAME}_build_docs )
         set( DOXYGEN_PROJECT_NAME ${PROJECT_NAME} )
         set( DOXYGEN_PROJECT_NUMBER ${PROJECT_VERSION} )
         set( DOXYGEN_PROJECT_BRIEF ${PROJECT_DESCRIPTION} )
+
+        set( DOXYGEN_QUIET YES )
         set( DOXYGEN_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/documentation )
 
         doxygen_add_docs( ${docs_target} ${doxygen_content} ALL USE_STAMP_FILE )
