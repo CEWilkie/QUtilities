@@ -1,16 +1,14 @@
 
 function ( get_all_module_names out_names )
     set( ${out_names}
-            enum_type
-            error_type
-            format_string
+            enum
     PARENT_SCOPE )
 endfunction ()
 
 
 
 function ( get_module_depends out_depends module )
-    set( error_type_depends enum_type )
+#    set( module_name_depends dependency_a dependency_b )
 
     if ( DEFINED ${module}_depends )
         set( ${out_depends} ${${module}_depends} PARENT_SCOPE )
