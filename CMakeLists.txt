@@ -125,11 +125,8 @@ endif ()
 
 
 
-if ( NOT DEFINED ${PROJECT_NAME}_run_tests )
-    set( ${PROJECT_NAME}_run_tests TRUE )
-endif ()
-
-if ( ${${PROJECT_NAME}_run_tests} )
+option( ${PROJECT_NAME}_run_tests "Compile test suites for the selected modules" ON )
+if ( ${PROJECT_NAME}_run_tests )
     set( test_framework doctest )
     find_package( ${test_framework} )
 
