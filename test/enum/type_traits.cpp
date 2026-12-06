@@ -51,8 +51,20 @@ TEST_SUITE( "Extensible Enums" )
         const auto max_value { std::numeric_limits<underlying_type>::max() };
         CHECK( valid_enum_t{ max_value } == valid_enum_t{ max_value } );
 
-        const auto min_value { std::numeric_limits<underlying_type>::max() };
+        const auto min_value { std::numeric_limits<underlying_type>::min() };
         CHECK( valid_enum_t{ min_value } == valid_enum_t{ min_value } );
+    }
+
+    TEST_CASE( "boolean inequivalence for signed integer type" )
+    {
+        QUTIL_DEFINE_ENUM_CLASS( valid_enum, int );
+
+        using underlying_type = valid_enum_t::value_t;
+        const auto max_value { std::numeric_limits<underlying_type>::max() };
+        const auto min_value { std::numeric_limits<underlying_type>::min() };
+
+        CHECK( valid_enum_t{ min_value } != valid_enum_t{ max_value } );
+        CHECK( valid_enum_t{ max_value } != valid_enum_t{ min_value } );
     }
 
     TEST_CASE( "bool equivalence for unsigned integer type" )
@@ -65,7 +77,19 @@ TEST_SUITE( "Extensible Enums" )
         const auto max_value { std::numeric_limits<underlying_type>::max() };
         CHECK( valid_enum_t{ max_value } == valid_enum_t{ max_value } );
 
-        const auto min_value { std::numeric_limits<underlying_type>::max() };
+        const auto min_value { std::numeric_limits<underlying_type>::min() };
         CHECK( valid_enum_t{ min_value } == valid_enum_t{ min_value } );
+    }
+
+    TEST_CASE( "boolean inequivalence for unsigned integer type" )
+    {
+        QUTIL_DEFINE_ENUM_CLASS( valid_enum, unsigned );
+
+        using underlying_type = valid_enum_t::value_t;
+        const auto max_value { std::numeric_limits<underlying_type>::max() };
+        const auto min_value { std::numeric_limits<underlying_type>::min() };
+
+        CHECK( valid_enum_t{ min_value } != valid_enum_t{ max_value } );
+        CHECK( valid_enum_t{ max_value } != valid_enum_t{ min_value } );
     }
 }
