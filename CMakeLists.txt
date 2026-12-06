@@ -1,6 +1,10 @@
 
 cmake_minimum_required( VERSION 3.5 )
-project( QUtilities LANGUAGES CXX VERSION 0.0.0 )
+project( QUtilities
+        VERSION 0.0.0
+        LANGUAGES CXX
+        DESCRIPTION "Simple and Useful Modular Utilities for C++"
+)
 
 
 
@@ -150,3 +154,40 @@ if ( ${PROJECT_NAME}_run_tests )
         )
     endif ()
 endif ()
+
+
+
+
+option( ${PROJECT_NAME}_build_docs "Compile HTML documentation for all modules" ON )
+if ( ${PROJECT_NAME}_build_docs )
+    find_package( Doxygen )
+    set( docs_target ${PROJECT_NAME}_documentation )
+    get_all_module_names( docs_modules )
+
+    if ( Doxygen_FOUND )
+        include( qutil_docs )
+
+        set( module_dirs ${docs_modules} )
+        list( TRANSFORM module_dirs PREPEND ${project_include}/ )
+        glob_documentation( doxygen_content ${module_dirs} )
+
+        set( DOXYGEN_USE_MDFILE_AS_MAINPAGE ${project_root}/README.md )
+        list( APPEND doxygen_content ${project_root}/README.md )
+
+        set( DOXYGEN_PROJECT_NAME ${PROJECT_NAME} )
+        set( DOXYGEN_PROJECT_NUMBER ${PROJECT_VERSION} )
+        set( DOXYGEN_PROJECT_BRIEF ${PROJECT_DESCRIPTION} )
+        set( DOXYGEN_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/documentation )
+
+        doxygen_add_docs( ${docs_target} ${doxygen_content} ALL USE_STAMP_FILE )
+
+    else ()
+        pretty_list( modules_string CONTENT ${docs_modules} )
+        message( WARNING
+                " Failed to build Doxygen documentation for modules ${modules_string}:\n"
+                " - documentation generation library 'Doxygen' could not be found"
+        )
+    endif ()
+
+endif ()
+
