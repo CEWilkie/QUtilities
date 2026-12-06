@@ -1,6 +1,10 @@
 
 cmake_minimum_required( VERSION 3.5 )
-project( QUtilities LANGUAGES CXX VERSION 0.0.0 )
+project( QUtilities
+        VERSION 0.0.0
+        LANGUAGES CXX
+        DESCRIPTION "Simple and Useful Modular Utilities for C++"
+)
 
 
 
@@ -11,57 +15,35 @@ message( STATUS "${PROJECT_NAME} root directory is ${project_root}" )
 
 
 
-list(APPEND CMAKE_MODULE_PATH ${project_root}/cmake )
 include( CMakeParseArguments )
 include( GNUInstallDirs)
 include( CMakePackageConfigHelpers )
+
+list( APPEND CMAKE_MODULE_PATH ${project_root}/cmake )
 include( common )
 include( qutil_modules )
-include( qutil_depends )
 include( qutil_build )
-include( qutil_test )
 
 
 
-function( validate_modules out_modules )
-    set( requested_modules ${ARGN} )
-
-    while ( requested_modules )
-        list( POP_FRONT requested_modules module )
-
-        if ( module IN_LIST validated_modules )
-            continue()
-        elseif ( module IN_LIST ${PROJECT_NAME}_all_modules )
-            list( APPEND validated_modules ${module} )
-            if ( DEFINED ${module}_depends )
-                list( PREPEND requested_modules ${${module}_depends} )
-            endif ()
-        else ()
-            find_package( ${module} QUIET )
-            if ( NOT ${module}_FOUND )
-                message( WARNING
-                    " Utility '${module}' cannot be identified:\n"
-                    " - please ensure utility name is present and not excluded from directory: '${project_include}'\n"
-                    " - attempt to use 'find_package( ${module} )' has also failed\n"
-                    " - unidentified '${module}' will be ignored"
-                )
-            endif ()
-        endif ()
-    endwhile ()
-
-    set( ${out_modules} ${validated_modules} PARENT_SCOPE )
-endfunction()
+if ( NOT DEFINED ENV{${PROJECT_NAME}_modules} )
+    message( FATAL_ERROR
+            "Environment variable '${PROJECT_NAME}_modules' must be defined as a valid list of module names or 'all'"
+    )
+elseif ( $ENV{${PROJECT_NAME}_modules} STREQUAL "all" )
+    get_all_module_names( project_modules )
+    set( ${PROJECT_NAME}_modules ${project_modules} )
+else ()
+    set( ${PROJECT_NAME}_modules $ENV{${PROJECT_NAME}_modules} )
+endif ()
 
 
 
-assert_qutil_modules_defined( ${PROJECT_NAME}_all_modules ${PROJECT_NAME}_modules )
 validate_modules( validated_modules ${${PROJECT_NAME}_modules} )
-
 if ( NOT DEFINED validated_modules )
     message( FATAL_ERROR
-        " Variable ${PROJECT_NAME}_utilities was not defined with any valid utility names:"
+        " Environment variable '${PROJECT_NAME}_modules' must be defined as a valid list of module names or 'all':"
         " - Valid modules are: ${${PROJECT_NAME}_all_utilities}"
-        " - Use 'all' for all modules"
     )
 else ()
     pretty_list( modules_string MODIFIER module_name_mod CONTENT ${validated_modules} )
@@ -73,7 +55,6 @@ set( ${PROJECT_NAME}_modules ${validated_modules} )
 
 
 foreach ( module IN LISTS ${PROJECT_NAME}_modules )
-
     if ( DEFINED ${project_include}/${module}/CMakeLists.txt )
         add_subdirectory( ${project_include}/${module} )
         continue()
@@ -87,11 +68,11 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
     set( dummy_file ${CMAKE_BINARY_DIR}/generated/${module}_dummy.cpp )
     create_dummy_for_headers( ${dummy_file} ${module_headers} )
 
-    add_library( ${module} STATIC ${dummy_file} ${module_source} )
-    add_library( ${PROJECT_NAME}::${module} ALIAS ${module} )
-
     set( umbrella_include_dir ${CMAKE_BINARY_DIR}/generated/include )
     create_umbrella_for_headers( ${umbrella_include_dir}/${module}.h ${module_headers} )
+
+    add_library( ${module} STATIC ${dummy_file} ${module_source} )
+    add_library( ${PROJECT_NAME}::${module} ALIAS ${module} )
 
     target_include_directories( ${module} PUBLIC
             $<BUILD_INTERFACE:${project_root}/include>
@@ -101,9 +82,8 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
 
     set_properties( ${module} )
 
-    if ( DEFINED ${module}_depends )
-        target_link_libraries( ${module} PUBLIC ${${module}_depends} )
-    endif ()
+    get_module_depends( module_depends ${module} )
+    target_link_libraries( ${module} PUBLIC ${module_depends} )
 
     if ( project_root STREQUAL PROJECT_SOURCE_DIR )
         install( TARGETS ${module}
@@ -148,27 +128,66 @@ endif ()
 
 
 
-if ( NOT DEFINED ${PROJECT_NAME}_run_tests )
-    set( ${PROJECT_NAME}_run_tests TRUE )
-endif ()
+option( ${PROJECT_NAME}_run_tests "Compile test suites for the selected modules" ON )
+if ( ${PROJECT_NAME}_run_tests )
+    find_package( doctest )
+    set( test_target ${PROJECT_NAME}_tests )
+    set( test_modules ${${PROJECT_NAME}_modules} )
 
-if ( ${${PROJECT_NAME}_run_tests} )
-    set( test_framework doctest )
-    find_package( ${test_framework} )
+    if ( doctest_FOUND )
+        include( qutil_test )
 
-    if ( ${test_framework}_FOUND )
-        create_tests( ${${PROJECT_NAME}_modules} )
+        create_test_program( ${test_target} ${project_root}/test ${test_modules} )
+        target_link_libraries( ${test_target} PRIVATE doctest::doctest )
+
         add_custom_target( execute_tests
-                COMMAND $<TARGET_FILE:${PROJECT_NAME}_tests>
-                DEPENDS ${${PROJECT_NAME}_modules}
+                COMMAND $<TARGET_FILE:${test_target}>
+                DEPENDS ${test_modules}
                 USES_TERMINAL
                 VERBATIM
         )
     else ()
-        pretty_list( modules_string CONTENT ${${PROJECT_NAME}_modules} )
+        pretty_list( modules_string CONTENT ${test_modules} )
         message( WARNING
-                " Failed to build and execute module tests:\n"
-                " - testing library '${test_framework}' could not be found"
+                " Failed to build and execute module tests for modules ${modules_string}:\n"
+                " - testing library 'doctest' could not be found"
         )
     endif ()
 endif ()
+
+
+
+
+option( ${PROJECT_NAME}_build_docs "Compile HTML documentation for all modules" ON )
+if ( ${PROJECT_NAME}_build_docs )
+    find_package( Doxygen )
+    set( docs_target ${PROJECT_NAME}_documentation )
+    get_all_module_names( docs_modules )
+
+    if ( Doxygen_FOUND )
+        include( qutil_docs )
+
+        set( module_dirs ${docs_modules} )
+        list( TRANSFORM module_dirs PREPEND ${project_include}/ )
+        glob_documentation( doxygen_content ${module_dirs} )
+
+        set( DOXYGEN_USE_MDFILE_AS_MAINPAGE ${project_root}/README.md )
+        list( APPEND doxygen_content ${project_root}/README.md )
+
+        set( DOXYGEN_PROJECT_NAME ${PROJECT_NAME} )
+        set( DOXYGEN_PROJECT_NUMBER ${PROJECT_VERSION} )
+        set( DOXYGEN_PROJECT_BRIEF ${PROJECT_DESCRIPTION} )
+        set( DOXYGEN_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/documentation )
+
+        doxygen_add_docs( ${docs_target} ${doxygen_content} ALL USE_STAMP_FILE )
+
+    else ()
+        pretty_list( modules_string CONTENT ${docs_modules} )
+        message( WARNING
+                " Failed to build Doxygen documentation for modules ${modules_string}:\n"
+                " - documentation generation library 'Doxygen' could not be found"
+        )
+    endif ()
+
+endif ()
+

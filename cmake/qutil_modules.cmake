@@ -1,30 +1,55 @@
 
-function ( all_modules out_modules_list )
-    file( GLOB module_directories RELATIVE ${project_include} ${project_include}/* )
-
-    foreach ( module_dir IN LISTS module_directories )
-        file( GLOB module_include ${project_include}/${module_dir}/*.h )
-        list( LENGTH module_include include_count )
-
-        if ( IS_DIRECTORY ${project_include}/${module_dir} AND NOT include_count EQUAL 0 )
-            list( APPEND modules ${module_dir} )
-        endif ()
-    endforeach ()
-
-    set( excluded_dirs )
-    list( REMOVE_ITEM modules ${excluded_dirs} )
-
-    set( ${out_modules_list} ${modules} PARENT_SCOPE )
+function ( get_all_module_names out_names )
+    set( ${out_names}
+            enum_type
+            error_type
+            format_string
+    PARENT_SCOPE )
 endfunction ()
 
 
 
-function ( assert_qutil_modules_defined out_all_modules out_selected_modules )
-    all_modules( all_qutil_modules )
+function ( get_module_depends out_depends module )
+    set( error_type_depends enum_type )
 
-    if ( NOT DEFINED ${out_selected_modules} OR ${out_selected_modules} STREQUAL "all" )
-        set( ${out_selected_modules} ${all_qutil_modules} PARENT_SCOPE )
+    if ( DEFINED ${module}_depends )
+        set( ${out_depends} ${${module}_depends} PARENT_SCOPE )
+    else ()
+        set( ${out_depends} "" PARENT_SCOPE )
     endif ()
-
-    set( ${out_all_modules} ${all_qutil_modules} PARENT_SCOPE )
 endfunction ()
+
+
+
+function( validate_modules out_modules )
+    get_all_module_names( project_modules )
+
+    set( requested_modules ${ARGN} )
+    while ( requested_modules )
+        list( POP_FRONT requested_modules module )
+
+        if ( module IN_LIST validated_modules )
+            continue()
+        endif ()
+
+        if ( module IN_LIST project_modules )
+            list( APPEND validated_modules ${module} )
+
+            get_module_depends( module_depends ${module} )
+            list( PREPEND requested_modules ${module_depends} )
+        else ()
+            find_package( ${module} QUIET )
+            if ( NOT ${module}_FOUND )
+                message( WARNING
+                        " Utility '${module}' cannot be identified:\n"
+                        " - please ensure utility name is present and not excluded from directory: '${project_include}'\n"
+                        " - attempt to use 'find_package( ${module} )' has also failed\n"
+                        " - unidentified '${module}' will be ignored"
+                )
+            endif ()
+        endif ()
+
+    endwhile ()
+
+    set( ${out_modules} ${validated_modules} PARENT_SCOPE )
+endfunction()
