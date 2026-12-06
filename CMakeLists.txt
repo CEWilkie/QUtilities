@@ -19,7 +19,7 @@ list( APPEND CMAKE_MODULE_PATH ${project_root}/cmake )
 include( common )
 include( qutil_modules )
 include( qutil_build )
-include( qutil_test )
+
 
 
 if ( NOT DEFINED ENV{${PROJECT_NAME}_modules} )
@@ -32,7 +32,6 @@ elseif ( $ENV{${PROJECT_NAME}_modules} STREQUAL "all" )
 else ()
     set( ${PROJECT_NAME}_modules $ENV{${PROJECT_NAME}_modules} )
 endif ()
-
 
 
 
@@ -127,22 +126,27 @@ endif ()
 
 option( ${PROJECT_NAME}_run_tests "Compile test suites for the selected modules" ON )
 if ( ${PROJECT_NAME}_run_tests )
-    set( test_framework doctest )
-    find_package( ${test_framework} )
+    find_package( doctest )
+    set( test_target ${PROJECT_NAME}_tests )
+    set( test_modules ${${PROJECT_NAME}_modules} )
 
-    if ( ${test_framework}_FOUND )
-        create_tests( ${${PROJECT_NAME}_modules} )
+    if ( doctest_FOUND )
+        include( qutil_test )
+
+        create_test_program( ${test_target} ${project_root}/test ${test_modules} )
+        target_link_libraries( ${test_target} PRIVATE doctest::doctest )
+
         add_custom_target( execute_tests
-                COMMAND $<TARGET_FILE:${PROJECT_NAME}_tests>
-                DEPENDS ${${PROJECT_NAME}_modules}
+                COMMAND $<TARGET_FILE:${test_target}>
+                DEPENDS ${test_modules}
                 USES_TERMINAL
                 VERBATIM
         )
     else ()
-        pretty_list( modules_string CONTENT ${${PROJECT_NAME}_modules} )
+        pretty_list( modules_string CONTENT ${test_modules} )
         message( WARNING
-                " Failed to build and execute module tests:\n"
-                " - testing library '${test_framework}' could not be found"
+                " Failed to build and execute module tests for modules ${modules_string}:\n"
+                " - testing library 'doctest' could not be found"
         )
     endif ()
 endif ()
