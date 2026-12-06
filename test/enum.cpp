@@ -92,4 +92,15 @@ TEST_SUITE( "Extensible Enums" )
         CHECK( valid_enum_t{ min_value } != valid_enum_t{ max_value } );
         CHECK( valid_enum_t{ max_value } != valid_enum_t{ min_value } );
     }
+
+    TEST_CASE( "value retrieval" )
+    {
+        QUTIL_DEFINE_ENUM_CLASS( valid_enum, void );
+
+        using underlying_type = valid_enum_t::value_t;
+        const underlying_type original_value { 50 };
+
+        CHECK( valid_enum_t{ original_value }.value() == original_value );
+        CHECK( static_cast<underlying_type>( valid_enum_t{ original_value } ) == original_value );
+    }
 }
