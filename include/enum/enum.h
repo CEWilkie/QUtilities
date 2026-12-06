@@ -8,12 +8,14 @@
 #ifndef INCLUDE_ENUM_ENUM_H
 #define INCLUDE_ENUM_ENUM_H
 
+#include "enum/forward.h"
+
 #include <type_traits>
 
 namespace util
 {
 
-template <typename Derived, typename UnderlyingType>
+template <typename Derived, typename UnderlyingType = default_enum_t>
 class Enum
 {
 public:

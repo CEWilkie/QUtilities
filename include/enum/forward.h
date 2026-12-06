@@ -11,6 +11,11 @@
 namespace util
 {
 
+/**@brief The default underlying type used to store the Enum's value. */
+using default_enum_t = int;
+
+
+
 /**
  * @brief Enum is used to provide type-safety for constexpr values within namespaces.
  * @ingroup enum
@@ -21,7 +26,7 @@ namespace util
  * @tparam Derived the immediate deriving class of Enum
  * @tparam UnderlyingType the underlying integral type of which Enum holds a value
  */
-template <typename Derived, typename UnderlyingType = int>
+template <typename Derived, typename UnderlyingType>
 class Enum;
 
 }
