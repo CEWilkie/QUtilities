@@ -10,26 +10,23 @@
 
 TEST_SUITE( "Extensible Enums" )
 {
-    using namespace util::type_traits;
+    using namespace util;
+
+    QUTIL_ENUM( valid_enum, void );
 
     TEST_CASE( "is_enum with valid enum" )
     {
-        class ValidEnum : public util::Enum<ValidEnum>
-        {
-            constexpr explicit ValidEnum( value_t _value ) : Enum { _value } {}
-        };
-
-        CHECK( is_enum_v<ValidEnum> );
+        CHECK( type_traits::is_enum_v<valid_enum_t> );
     }
 
     TEST_CASE( "is_enum with invalid private inheritance enum" )
     {
-        class ValidEnum : private util::Enum<ValidEnum>
+        class InvalidEnum : private util::Enum<InvalidEnum>
         {
-            constexpr explicit ValidEnum( value_t _value ) : Enum { _value } {}
+            constexpr explicit InvalidEnum( value_t _value ) : Enum { _value } {}
         };
 
-        CHECK_FALSE( is_enum_v<ValidEnum> );
+        CHECK_FALSE( type_traits::is_enum_v<InvalidEnum> );
     }
 
     TEST_CASE( "is_enum with invalid enum" )
@@ -39,6 +36,6 @@ TEST_SUITE( "Extensible Enums" )
             constexpr explicit InvalidEnum( int _value ) {}
         };
 
-        CHECK_FALSE( is_enum_v<InvalidEnum> );
+        CHECK_FALSE( type_traits::is_enum_v<InvalidEnum> );
     }
 }
