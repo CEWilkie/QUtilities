@@ -1,8 +1,16 @@
 
+function ( exclude_detail_headers out_headers )
+    set( header_files ${ARGN} )
+    list( FILTER header_files EXCLUDE REGEX ".*_detail\.(h|hpp)$" )
+    set( ${out_headers} ${header_files} PARENT_SCOPE )
+endfunction ()
+
+
+
 function ( filter_public_headers out_headers public_include_dir )
     set( header_files ${ARGN} )
     list( FILTER header_files INCLUDE REGEX "${public_include_dir}\/.*\.(h|hpp)$" )
-    list( FILTER header_files EXCLUDE REGEX ".*_detail\.(h|hpp)$" )
+    exclude_detail_headers( header_files ${header_files} )
     set( ${out_headers} ${header_files} PARENT_SCOPE )
 endfunction ()
 
@@ -60,7 +68,7 @@ function ( glob_sources_from_directories out_sources )
     set( module_source "" )
 
     foreach ( dir IN LISTS module_dirs )
-        file( GLOB dir_content CONFIGURE_DEPENDS ${dir}/*.h ${dir}/*.cpp )
+        file( GLOB dir_content CONFIGURE_DEPENDS ${dir}/*.h ${dir}/*.hpp ${dir}/*.cpp )
         list( APPEND module_source ${dir_content} )
     endforeach ()
 
