@@ -15,16 +15,17 @@
 namespace util
 {
 
+/**
+ * @addtogroup type_name
+ *@{
+ */
+
 /**@brief If true, name_of is expected to return a valid string representation of the template parameter type. */
 constexpr bool is_name_of_supported { !detail::wrapped_name_of<void>().empty() };
 
 
 
-/**
- *
- * @tparam Type
- * @return
- */
+/**@brief Returns the string representation of the provided template parameter Type, or otherwise an empty string. */
 template <typename Type>
 constexpr std::string_view name_of()
 {
@@ -44,6 +45,8 @@ constexpr std::string_view name_of()
         return "";
     }
 }
+
+/**@} */
 
 }
 
