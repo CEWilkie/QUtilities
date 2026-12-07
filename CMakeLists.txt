@@ -94,7 +94,7 @@ foreach ( module IN LISTS ${PROJECT_NAME}_modules )
         )
 
         install( FILES ${CMAKE_BINARY_DIR}/generated/include/${module}.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} )
-        install( DIRECTORY ${project_include}/${module} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} )
+        install( DIRECTORY ${project_include}/${module} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR} PATTERN *.dox EXCLUDE )
     endif ()
 endforeach ()
 
