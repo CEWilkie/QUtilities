@@ -11,6 +11,7 @@
 #include "type_name/type_name_detail.h"
 
 #include <string_view>
+#include <string>
 
 namespace util
 {
@@ -43,6 +44,22 @@ constexpr std::string_view name_of()
     else
     {
         return "";
+    }
+}
+
+
+
+/**@brief Returns the results of name_of<Type> for each provided Type within a tuple. */
+template <typename... Types>
+constexpr auto names_of()
+{
+    if constexpr ( sizeof...( Types ) > 0 )
+    {
+        return std::make_tuple( name_of<Types>()... );
+    }
+    else
+    {
+        return std::tuple{};
     }
 }
 

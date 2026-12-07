@@ -41,11 +41,19 @@ TEST_SUITE( "type_name" )
         CHECK( util::name_of<std::string_view>() == "std::basic_string_view<char>" );
     }
 
-
     TEST_CASE( "custom classes are retrieved" )
     {
         IF_SUPPORTED;
 
         CHECK( util::name_of<MyClass>() == "MyClass" );
+    }
+
+    TEST_CASE( "multiple type names are turned into a comma-separated list" )
+    {
+        IF_SUPPORTED;
+
+        const auto [ int_name, char_name ] { util::names_of<int, char>() };
+        CHECK( int_name == "int" );
+        CHECK( char_name == "char" );
     }
 }
