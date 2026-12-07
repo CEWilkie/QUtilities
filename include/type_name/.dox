@@ -1,0 +1,6 @@
+/**
+
+@defgroup type_name Type Name
+@brief Includes methods for retrieving the string representation of a given type's name
+
+*/

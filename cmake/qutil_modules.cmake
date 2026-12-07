@@ -2,6 +2,7 @@
 function ( get_all_module_names out_names )
     set( ${out_names}
             enum
+            type_name
     PARENT_SCOPE )
 endfunction ()
 
